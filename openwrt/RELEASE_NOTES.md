@@ -1,6 +1,11 @@
 RouteLink router plugin: per-device traffic statistics for OpenWrt 23.05, 24.10 and 25.12, with LuCI
 pages and an API for the RouteLink app.
 
+**New in 1.1.1:**
+- LuCI: pages no longer fail with "… is not a function" after an upgrade when the browser still has the previous version's shared script cached; the page fetches it again and reloads once.
+- LuCI: an About section on the Settings page (author, GitHub, email, project and issue links).
+- Turning the daemon on or off in `/etc/config/routelink` takes effect on `reload`.
+
 **New in 1.1.0:**
 - Home Assistant: publishes router and per-device sensors over MQTT, with auto-discovery (LuCI → Services → RouteLink → Home Assistant, or in the app under More → Router plugin → Home Assistant).
 - Arrival / leave notices per device.
