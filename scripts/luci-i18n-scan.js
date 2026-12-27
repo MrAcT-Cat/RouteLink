@@ -23,7 +23,7 @@ function walk(dir, ext, fn) {
 
 const call = /\b_\(\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")/g;
 walk(path.join(app, 'htdocs'), '.js', (file) => {
-  const rel = path.relative(app, file).split(path.sep).join('/');
+  const rel = `applications/luci-app-routelink/${path.relative(app, file).split(path.sep).join("/")}`; // repo-root paths, as in the luci feed
   fs.readFileSync(file, 'utf8')
     .split('\n')
     .forEach((line, i) => {
@@ -34,7 +34,7 @@ walk(path.join(app, 'htdocs'), '.js', (file) => {
     });
 });
 walk(path.join(app, 'root', 'usr', 'share', 'luci', 'menu.d'), '.json', (file) => {
-  const rel = path.relative(app, file).split(path.sep).join('/');
+  const rel = `applications/luci-app-routelink/${path.relative(app, file).split(path.sep).join("/")}`; // repo-root paths, as in the luci feed
   for (const entry of Object.values(JSON.parse(fs.readFileSync(file, 'utf8'))))
     if (entry.title) add(entry.title, rel);
 });
