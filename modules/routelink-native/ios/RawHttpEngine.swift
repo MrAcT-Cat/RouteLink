@@ -127,7 +127,7 @@ final class RawHttpEngine: @unchecked Sendable {
 
   private func waitUntilReady(_ connection: NWConnection, pinned: Bool, deadline: Date) async throws {
     let error: NWError? = await withCheckedContinuation { continuation in
-      let once = ResumeOnce<NWError?>(continuation)
+      let once = ResumeOnceValue<NWError?>(continuation)
       connection.stateUpdateHandler = { state in
         switch state {
         case .ready:
@@ -261,7 +261,7 @@ final class RawHttpEngine: @unchecked Sendable {
 }
 
 /// Resumes a continuation exactly once, whichever callback (state change, timeout) gets there first.
-final class ResumeOnce<T>: @unchecked Sendable {
+final class ResumeOnceValue<T>: @unchecked Sendable {
   private let lock = NSLock()
   private var continuation: CheckedContinuation<T, Never>?
 
