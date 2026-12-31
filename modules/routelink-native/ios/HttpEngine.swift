@@ -84,6 +84,11 @@ final class TaskDelegate: NSObject, URLSessionTaskDelegate, @unchecked Sendable 
 }
 
 final class HttpEngine {
+  /// Fork patch: plain HTTP and self-signed HTTPS go through Network.framework — with URLSession the
+  /// router's pinned certificate was refused after the handshake and plain HTTP never left the phone
+  /// (see RawHttpEngine.swift). Only "system" HTTPS (a certificate from a real CA) stays on URLSession.
+  private let rawHttp = RawHttpEngine()
+
   func execute(_ options: HttpRequestOptions) async throws -> [String: Any] {
     guard let url = URL(string: options.url), url.scheme == "http" || url.scheme == "https" else {
       throw nativeError("ERR_INVALID_ARGUMENT", "invalid url: \(options.url)")
@@ -92,6 +97,9 @@ final class HttpEngine {
     let pin = options.tls?.sha256
     if mode == "pinned" && pin?.count != 64 {
       throw nativeError("ERR_INVALID_ARGUMENT", "pinned mode requires a 64-char sha256")
+    }
+    if url.scheme == "http" || mode != "system" {
+      return try await rawHttp.execute(options)
     }
     let timeout = max(0.5, options.timeoutMs / 1000)
 
@@ -197,25 +205,27 @@ final class HttpEngine {
     if delegate.untrusted {
       return nativeError("ERR_TLS_UNTRUSTED", "server certificate is not trusted")
     }
+    // Fork patch: the domain and number go into the message, so a failure on a real phone can be reported.
     let ns = error as NSError
+    let tag = "(\(ns.domain) \(ns.code))"
     if ns.domain == NSURLErrorDomain {
       switch ns.code {
       case NSURLErrorTimedOut:
-        return nativeError("ERR_TIMEOUT", "request timed out")
+        return nativeError("ERR_TIMEOUT", "request timed out \(tag)")
       case NSURLErrorCannotConnectToHost, NSURLErrorNetworkConnectionLost, NSURLErrorNotConnectedToInternet:
-        return nativeError("ERR_UNREACHABLE", ns.localizedDescription)
+        return nativeError("ERR_UNREACHABLE", "\(ns.localizedDescription) \(tag)")
       case NSURLErrorCannotFindHost, NSURLErrorDNSLookupFailed:
-        return nativeError("ERR_DNS", ns.localizedDescription)
+        return nativeError("ERR_DNS", "\(ns.localizedDescription) \(tag)")
       case NSURLErrorServerCertificateUntrusted, NSURLErrorServerCertificateHasUnknownRoot,
         NSURLErrorServerCertificateHasBadDate, NSURLErrorServerCertificateNotYetValid,
         NSURLErrorSecureConnectionFailed:
         return mode == "system"
-          ? nativeError("ERR_TLS_UNTRUSTED", ns.localizedDescription)
-          : nativeError("ERR_NETWORK", ns.localizedDescription)
+          ? nativeError("ERR_TLS_UNTRUSTED", "\(ns.localizedDescription) \(tag)")
+          : nativeError("ERR_NETWORK", "\(ns.localizedDescription) \(tag)")
       default:
         break
       }
     }
-    return nativeError("ERR_NETWORK", ns.localizedDescription)
+    return nativeError("ERR_NETWORK", "\(ns.localizedDescription) \(tag)")
   }
 }

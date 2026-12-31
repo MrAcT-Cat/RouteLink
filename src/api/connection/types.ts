@@ -61,9 +61,10 @@ export type ConnectionFailure =
 /** Maps any error thrown by the connection stack to something the UI can act on. */
 export function classifyError(error: unknown): ConnectionFailure {
   if (error instanceof NativeError) {
-    if (error.code === 'ERR_TLS_UNTRUSTED') return { kind: 'tls-untrusted' };
-    if (error.code === 'ERR_TLS_PIN_MISMATCH') return { kind: 'tls-mismatch' };
-    if (error.isConnectivity()) return { kind: 'offline' };
+    // Fork patch: keep the native message (error code, NSURLError number) for the user to report.
+    if (error.code === 'ERR_TLS_UNTRUSTED') return { kind: 'tls-untrusted', detail: error.message };
+    if (error.code === 'ERR_TLS_PIN_MISMATCH') return { kind: 'tls-mismatch', detail: error.message };
+    if (error.isConnectivity()) return { kind: 'offline', detail: error.message };
     return { kind: 'unknown', message: error.message };
   }
   if (error instanceof AuthError) {

@@ -15,16 +15,21 @@ export function describeError(t: AppT, error: unknown): { title: string; detail?
 /** Same as describeError, for a failure that was already classified. */
 export function describeFailure(t: AppT, failure: ConnectionFailure): { title: string; detail?: string } {
   switch (failure.kind) {
+    // Fork patch: the native error text (code / NSURLError number) is shown too, so a failure on a real
+    // phone can be reported instead of just "cannot connect".
     case 'offline':
-      return { title: t('errors:connection.offline'), detail: t('errors:connectionHint.offline') };
+      return {
+        title: t('errors:connection.offline'),
+        detail: withDetail(t('errors:connectionHint.offline'), failure.detail),
+      };
     case 'auth':
       return { title: t('errors:connection.auth') };
     case 'not-openwrt':
       return { title: t('errors:connection.not-openwrt') };
     case 'tls-untrusted':
-      return { title: t('errors:connection.tls-untrusted') };
+      return { title: t('errors:connection.tls-untrusted'), detail: failure.detail };
     case 'tls-mismatch':
-      return { title: t('errors:connection.tls-mismatch') };
+      return { title: t('errors:connection.tls-mismatch'), detail: failure.detail };
     case 'permission':
       return { title: t('errors:connection.permission'), detail: failure.call };
     case 'protocol':
