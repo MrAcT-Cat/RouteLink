@@ -1,0 +1,16 @@
+name: Runner probe
+
+on:
+  push:
+    branches: [patch/local-network]
+  workflow_dispatch:
+
+jobs:
+  macos-26:
+    runs-on: macos-26
+    steps:
+      - run: uname -a && xcodebuild -version
+  macos-15:
+    runs-on: macos-15
+    steps:
+      - run: uname -a && xcodebuild -version
