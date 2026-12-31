@@ -51,6 +51,9 @@ const config: ExpoConfig = {
     infoPlist: {
       NSLocalNetworkUsageDescription:
         'RouteLink connects to routers on your local network to discover and manage them.',
+      // Fork patch: declaring the Bonjour types lets the app browse them, which is what makes iOS show
+      // the local network permission prompt (modules/routelink-native/ios/LocalNetwork.swift).
+      NSBonjourServices: ['_http._tcp', '_https._tcp'],
       NSAppTransportSecurity: { NSAllowsArbitraryLoads: true, NSAllowsLocalNetworking: true },
       ITSAppUsesNonExemptEncryption: false,
     },

@@ -9,6 +9,7 @@ import type {
   LiveMonitorState,
   LiveMonitorSupport,
   LiveMonitorUpdate,
+  LocalNetworkPermissionResult,
   NetworkInfo,
   RouteLinkNativeEvents,
   SshExecResult,
@@ -21,6 +22,11 @@ declare class RouteLinkNativeModule extends NativeModule<RouteLinkNativeEvents> 
   httpRequest(options: HttpRequestOptions): Promise<HttpResponse>;
   fetchServerCertificate(url: string, timeoutMs?: number): Promise<CertificateInfo>;
   getNetworkInfo(): Promise<NetworkInfo>;
+  /**
+   * iOS only (fork patch): browses `_http._tcp` so iOS shows the local network permission prompt, and
+   * resolves once it is answered ("ready" allowed, "failed: …" refused, "timeout" unanswered).
+   */
+  requestLocalNetworkPermission(timeoutMs?: number): Promise<LocalNetworkPermissionResult>;
   /** Android only; iOS rejects with ERR_UNSUPPORTED (broadcast needs Apple's multicast entitlement). */
   sendWakeOnLan(mac: string, broadcast?: string, port?: number): Promise<void>;
   /** Resolves after `ms`. JavaScript timers do not run when Android starts the app headless for a background task. */

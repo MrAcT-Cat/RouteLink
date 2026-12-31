@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import RouteLinkNative from 'routelink-native';
 
 import type { DiscoveredRouter } from '@/discovery/scan';
 import { useAddDraft } from '@/features/routers/addDraft';
@@ -32,6 +33,14 @@ export default function AddRouter() {
   const setTargets = useAddDraft((s) => s.setTargets);
   const [selected, setSelected] = useState<string[]>([]);
   const [askRange, setAskRange] = useState(false);
+
+  // Fork patch: without the local network permission iOS drops every request to the router before it
+  // leaves the phone, and it only asks once the app browses Bonjour — hence this on opening the page.
+  // Fire and forget: the native browse resolves once the user answered (or after 20 s).
+  useEffect(() => {
+    if (Platform.OS !== 'ios') return;
+    void RouteLinkNative.requestLocalNetworkPermission?.().catch(() => {});
+  }, []);
 
   const isAdded = (r: DiscoveredRouter) => [r.address, ...r.aliases].some((a) => savedHosts.has(a));
   const chosen = discovery.found.filter((r) => selected.includes(r.address) && !isAdded(r));

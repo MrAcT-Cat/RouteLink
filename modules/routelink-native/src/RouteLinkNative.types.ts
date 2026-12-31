@@ -44,6 +44,12 @@ export interface NetworkInfo {
   ifname: string | null;
 }
 
+/** iOS only (fork patch). What the local network permission browse ended in. */
+export interface LocalNetworkPermissionResult {
+  /** "ready" (allowed), "failed: …" (refused) or "timeout" (prompt not answered). */
+  state: string;
+}
+
 export interface SshOptions {
   host: string;
   /** Defaults to 22. */

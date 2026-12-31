@@ -34,6 +34,11 @@ public class RouteLinkNativeModule: Module {
       return await NetInfo.read()
     }
 
+    // Fork patch: browses _http._tcp so iOS shows the local network permission prompt (LocalNetwork.swift).
+    AsyncFunction("requestLocalNetworkPermission") { (timeoutMs: Double?) async -> [String: Any] in
+      return await LocalNetworkPermission().request(timeoutMs: timeoutMs ?? 20_000)
+    }
+
     // Broadcasting needs Apple's com.apple.developer.networking.multicast entitlement, so iOS asks the router instead.
     AsyncFunction("sendWakeOnLan") { (mac: String, broadcast: String?, port: Int?) throws in
       throw nativeError("ERR_UNSUPPORTED", "Wake-on-LAN broadcast is not available on iOS; the router sends it instead")
